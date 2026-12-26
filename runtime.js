@@ -38,3 +38,17 @@ load('towns', d3.json('data/towns.json'));
 load('outlines', d3.json('data/outlines.json'));
 let w = innerWidth;
 addEventListener('resize', () => { if (innerWidth !== w) { w = innerWidth; run(); } });
+
+// 網頁開著時，每小時及切回分頁時檢查一次；資料有更新就重新載入。
+let lastCheck = Date.now();
+async function refreshIfNew() {
+  if (document.hidden || !src.status || Date.now() - lastCheck < 10 * 60e3) return;
+  lastCheck = Date.now();
+  try {
+    const s = await d3.json('data/status.json', { cache: 'no-cache' });
+    if (s.year !== src.status.year || s.updated !== src.status.updated) location.reload();
+    else if (s.checked !== src.status.checked) { src.status = s; run(); }
+  } catch { /* 離線時保留現有畫面 */ }
+}
+document.addEventListener('visibilitychange', refreshIfNew);
+setInterval(refreshIfNew, 60 * 60e3);
