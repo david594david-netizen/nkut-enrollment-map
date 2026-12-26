@@ -21,7 +21,7 @@
 
 `scripts/update_data.py` 會先檢查學年度、欄位、每列男女加總，以及與現有資料的差異（各縣市校數或人數變動超過 15% 視為異常）。任何一項不通過就保留原有資料，並把該次執行標示為失敗，GitHub 會寄信通知。
 
-各系對口科別寫在 `scripts/update_data.py` 的 `SYS` 與 `kind()`。
+四技各系對口科別寫在 `scripts/update_data.py` 的 `SYS` 與 `kind()`；五專科別寫在 `index.html` 的 `FIVE` 與 `five`。
 
 ## 資料來源
 
