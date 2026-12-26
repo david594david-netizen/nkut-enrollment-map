@@ -124,18 +124,18 @@ background:linear-gradient(180deg,#ffb52e 0,#ff9d3c 900px,#ff8552 1700px,#ff7a6b
 <p class="by">南開科技大學教務處開發</p>
 <p class="lead" id="lead" data-source="summary">
 <span data-draw="scope">—</span>共有<b data-draw="s-n" data-source="summary" data-field="人數" data-row="0">—</b>名<b data-draw="gname">—</b>學生、分布於 <b data-draw="s-k" data-source="summary" data-field="校數" data-row="0">—</b> 所學校，其中 <b data-draw="s-30" data-source="summary" data-field="三十公里內占比" data-row="0">—</b>就讀於距本校 30 公里內的學校；學生數前 10 名的學校合占 <b data-draw="s-10" data-source="summary" data-field="前十校占比" data-row="0">—</b>。</p>
-<p class="mut">教育部 114 學年度資料（114 年 9 月 30 日在學人數），為目前最新一版。現在是 115 學年度，資料中的高二生已升上高三，是 116 學年度四技招生的主要對象。</p>
+<p class="mut" data-draw="when"></p>
 </header>
 
 <section class="card" id="cohort" data-embeddable>
 <h2>選擇年級：各年級學生何時進入大專</h2>
 <div class="co" data-source="cohort">
-<button type="button" data-g="h3"><i><s></s></i><b>高三</b><em data-draw="c-h3">—</em><small>115 四技（已入學）</small></button>
-<button type="button" data-g="h2"><i><s></s></i><b>高二</b><em data-draw="c-h2">—</em><small>116 四技</small></button>
-<button type="button" data-g="h1"><i><s></s></i><b>高一</b><em data-draw="c-h1">—</em><small>117 四技</small></button>
-<button type="button" data-g="j3"><i><s></s></i><b>國九</b><em data-draw="c-j3">—</em><small>115 五專（已入學）<br>118 四技</small></button>
-<button type="button" data-g="j2"><i><s></s></i><b>國八</b><em data-draw="c-j2">—</em><small>116 五專<br>119 四技</small></button>
-<button type="button" data-g="j1"><i><s></s></i><b>國七</b><em data-draw="c-j1">—</em><small>117 五專<br>120 四技</small></button>
+<button type="button" data-g="h3"><i><s></s></i><b>高三</b><em data-draw="c-h3">—</em><small data-draw="t-h3"></small></button>
+<button type="button" data-g="h2"><i><s></s></i><b>高二</b><em data-draw="c-h2">—</em><small data-draw="t-h2"></small></button>
+<button type="button" data-g="h1"><i><s></s></i><b>高一</b><em data-draw="c-h1">—</em><small data-draw="t-h1"></small></button>
+<button type="button" data-g="j3"><i><s></s></i><b>國九</b><em data-draw="c-j3">—</em><small data-draw="t-j3"></small></button>
+<button type="button" data-g="j2"><i><s></s></i><b>國八</b><em data-draw="c-j2">—</em><small data-draw="t-j2"></small></button>
+<button type="button" data-g="j1"><i><s></s></i><b>國七</b><em data-draw="c-j1">—</em><small data-draw="t-j1"></small></button>
 </div>
 </section>
 
@@ -195,7 +195,7 @@ background:linear-gradient(180deg,#ffb52e 0,#ff9d3c 900px,#ff8552 1700px,#ff7a6b
 
 <details class="card" id="notes"><summary>資料來源與使用限制</summary>
 <ul>
-<li>學生數：教育部統計處 114 學年度「高級中等學校科別資料」與「國民中學校別資料」，科別加總已與「校別資料檔（按學程別）」核對一致。高中附設國中部計入國中。</li>
+<li>學生數：教育部統計處 <span data-draw="yr"></span> 學年度「高級中等學校科別資料」與「國民中學校別資料」，科別加總已與「校別資料檔（按學程別）」核對一致。高中附設國中部計入國中。</li>
 <li>鄉鎮市區界線：內政部圖資，取自 taiwan-atlas（2021 年版），已簡化。</li>
 <li>距離：從南開科技大學到各鄉鎮市區中心的直線距離，不是實際車程，也不是到個別學校的距離。校址座標為概略位置。</li>
 <li>本校系別共七系：長期照顧與管理系、餐飲管理系、車輛工程系、自動化工程系、電機與資訊技術系、行銷與流通管理系、休閒事業管理系。</li>
@@ -204,7 +204,8 @@ background:linear-gradient(180deg,#ffb52e 0,#ff9d3c 900px,#ff8552 1700px,#ff7a6b
 <li>「非普通科」包含專業群科、實用技能學程、綜合高中與進修部。</li>
 <li>入學年度依正常升級推算，未計入轉學、休學、延修、跨縣市就學，以及國中畢業後就讀五專或外縣市學校的人數。</li>
 <li>包含進修部、國立和美實驗學校、勵志中學等機構附設或特殊性質學校；不含獨立的特殊教育學校及大專附設五專。</li>
-<li>市立善水國中（小）在官方檔案中的學生數為 0，照原資料呈現。</li>
+<li>官方檔案中學生數為 0 的學校與科別不列入。</li>
+<li>網站每週自動查詢教育部統計處（1、2 月每天查詢），有新學年度或修正資料，通過檢查後就會更新。最近檢查：<span data-draw="checked"></span>；資料最近更新：<span data-draw="updated"></span>。</li>
 </ul></details>
 <p class="foot">南開科技大學教務處開發</p>
 </div>
@@ -271,6 +272,12 @@ dash.calc('progs',{inputs:['base'],title:'高中職學制分布',description:'�
 }});
 
 const ok=id=>dash.data(id).status==='ok', msg=(el,ids)=>{ if(ids.every(ok))return false; el.textContent=ids.some(i=>dash.data(i).status==='error')?'資料載入失敗，請重新整理。':''; return true; };
+// 學年度文字：y 是資料學年度，cur 是今天所在的學年度（8 月起算）
+const Y=()=>{const t=new Date(),d=dash.data('status');return d.status==='ok'?{...d.data,y:d.data.year,cur:t.getFullYear()-1911-(t.getMonth()<7?1:0)}:null};
+const D=(n,f)=>dash.draw(n,el=>{const v=Y();el.textContent=v?f(v):''});
+D('yr',v=>v.y);D('checked',v=>v.checked);D('updated',v=>v.updated);
+D('when',v=>`教育部 ${v.y} 學年度資料（${v.y} 年 9 月 30 日在學人數），為目前最新一版，${v.checked} 檢查。`+(v.cur===v.y?`資料中的高三生是 ${v.y+1} 學年度四技招生的主要對象。`:v.cur===v.y+1?`現在是 ${v.cur} 學年度，資料中的高二生已升上高三，是 ${v.y+2} 學年度四技招生的主要對象。`:`現在是 ${v.cur} 學年度，各年級已往上升 ${v.cur-v.y} 級。`));
+for(const [k,five,four] of [['h3',0,1],['h2',0,2],['h1',0,3],['j3',1,4],['j2',2,5],['j1',3,6]]) dash.draw('t-'+k,el=>{const v=Y();el.replaceChildren();if(!v)return;[[five,'五專'],[four,'四技']].filter(x=>x[0]).forEach(([n,t],i)=>{if(i)el.append(document.createElement('br'));el.append(`${v.y+n} ${t}${v.cur>=v.y+n?'（已入學）':''}`)})});
 dash.draw('gname',el=>{el.textContent=LAB[st().g]});
 dash.draw('scope',el=>{const p=st(),a=[p.town||p.county||'四縣市'];if(p.km)a.push('距本校 '+p.km+' 公里內');if(p.sector)a.push(p.sector);if(p.dept&&p.g[0]==='h')a.push(SYS.includes(p.dept)?p.dept+'對口科別':p.dept);if(p.prog&&p.g[0]==='h')a.push(p.prog);if(p.q)a.push('校名含「'+p.q+'」');el.textContent=a.join('、')});
 for(const [n,f,k] of [['s-n',fmt,'人數'],['s-k',fmt,'校數'],['s-30',pct,'三十公里內占比'],['s-10',pct,'前十校占比']]) dash.draw(n,el=>{const d=dash.data('summary');el.textContent=d.status==='ok'?' '+f(d.data[0][k])+' ':'—'});

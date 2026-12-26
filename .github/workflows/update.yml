@@ -1,0 +1,47 @@
+name: 自動抓取教育部最新資料
+
+on:
+  schedule:
+    - cron: "17 2 * * 1"       # 每週一，台灣時間 10:17
+    - cron: "17 2 * 1,2 *"     # 1、2 月是教育部公布新學年度資料的時間，每天檢查
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: ["scripts/**", "tests/**", ".github/workflows/update.yml"]
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: 測試解析程式
+        run: python tests/test_update.py
+      - name: 抓取並檢查官方資料
+        run: python scripts/update_data.py
+      - name: 儲存並重新發布網站
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          if ! git diff --cached --quiet; then
+            git commit -m "資料檢查 $(TZ=Asia/Taipei date +%F)"
+            git push
+            gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+          fi

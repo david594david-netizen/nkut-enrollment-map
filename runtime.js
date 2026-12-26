@@ -27,7 +27,13 @@ function run() {
   queueMicrotask(() => { queued = false; listeners.forEach((f) => f()); Object.keys(draws).forEach((n) => dash.draw(n)); });
 }
 const load = (id, p) => p.then((d) => { src[id] = d; }, () => { failed[id] = true; }).then(run);
-load('students', d3.csv('data/students.csv'));
+// 預設年級：新資料公布後到 7 月看高三，8 月升級後看高二，都是下一屆四技新生。
+load('status', d3.json('data/status.json', { cache: 'no-cache' }).then((s) => {
+  const t = new Date(), cur = t.getFullYear() - 1911 - (t.getMonth() < 7 ? 1 : 0);
+  if (cur === s.year) { if (params.g === DEF.g) params.g = 'h3'; DEF.g = 'h3'; }
+  return s;
+}));
+load('students', d3.csv('data/students.csv', { cache: 'no-cache' }));
 load('towns', d3.json('data/towns.json'));
 load('outlines', d3.json('data/outlines.json'));
 let w = innerWidth;
