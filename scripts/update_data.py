@@ -13,7 +13,7 @@ import openpyxl
 DATA = Path(__file__).resolve().parent.parent / "data"
 BASE = "https://stats.moe.gov.tw/files/"
 UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36"}
-COUNTIES = ("苗栗縣", "臺中市", "彰化縣", "南投縣")
+COUNTIES = ("苗栗縣", "臺中市", "彰化縣", "南投縣", "雲林縣")
 PROG = {"A": "普通科", "B": "專業群科", "C": "進修部", "O": "綜合高中", "U": "實用技能學程"}
 HEAD = "學段,縣市,鄉鎮市區,學校代碼,學校,公私立,學制,群別,科別,本校對口系,對口類別,一年級男,一年級女,二年級男,二年級女,三年級男,三年級女,延修男,延修女,學生數".split(",")
 
@@ -112,7 +112,7 @@ def counts(d, cols):
 def parse(year, senior, junior, addresses, old_towns, towns):
     where = {}
     for a in json.loads(addresses.decode("utf-8-sig")):
-        text = re.sub(r"\s", "", a.get("地址") or "").replace("台中市", "臺中市")
+        text = re.sub(r"\s", "", a.get("地址") or "").replace("台", "臺")
         hit = [t for t in towns if t[0] + t[1] in text]
         if hit:
             where[str(a["代碼"]).strip().zfill(6)] = hit[0][1]
@@ -145,7 +145,7 @@ def parse(year, senior, junior, addresses, old_towns, towns):
         v = counts(d, g9)
         if v[-1]:
             code = d["學校代碼"]
-            out.append(["國中", d["縣市名稱"], str(d["鄉鎮市區"]).strip(), code, str(d["學校名稱"]).strip(), owner(code), "國中部", "", "", "", "", *v])
+            out.append(["國中", d["縣市名稱"], str(d["鄉鎮市區"]).strip().replace("台", "臺"), code, str(d["學校名稱"]).strip(), owner(code), "國中部", "", "", "", "", *v])
     bad = {(r[1], r[2]) for r in out} - towns
     if bad:
         raise RuntimeError(f"地圖沒有這些鄉鎮市區：{bad}")
