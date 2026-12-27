@@ -36,8 +36,12 @@ fails(lambda: u.parse(115, book("高中", SH[:-1], [row()]), jun, addr, {}, town
 
 cur = list(csv.reader(open(ROOT / "data/students.csv", encoding="utf-8", newline="")))
 assert cur[0] == u.HEAD
+full = u.COUNTIES
+u.COUNTIES = tuple(c for c in full if any(r[1] == c for r in cur[1:]))  # 剛加入的縣市可能還沒有資料
 u.compare(cur[1:], cur[1:])
 fails(lambda: u.compare(cur[1:], cur[1:400]))
+u.COUNTIES = full
+assert {(t["county"]) for t in json.load(open(ROOT / "data/towns.json", encoding="utf-8"))} == set(full)
 for r in cur[1:]:
     if r[0] == "高中職":
         k = u.kind(r[7], r[8]); assert r[10] == k and r[9] == "、".join(s for s, v in u.SYS.items() if k in v), r
