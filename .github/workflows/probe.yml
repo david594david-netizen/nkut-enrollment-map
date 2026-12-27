@@ -1,32 +1,9 @@
 name: probe
-on:
-  push:
-    branches: [probe]
-permissions:
-  contents: read
+on: {push: {branches: [probe]}}
+permissions: {contents: read}
 jobs:
   p:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
     steps:
-      - run: pip install -q openpyxl==3.1.5
-      - run: |
-          cat > p.py <<'P'
-          import urllib.request,io,json,openpyxl
-          H={'User-Agent':'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36'}
-          def get(u):
-              try:
-                  r=urllib.request.urlopen(urllib.request.Request(u,headers=H),timeout=60);b=r.read();print('OK',u,r.status,len(b),b[:8]);return b
-              except Exception as e: print('ERR',u,repr(e))
-          B='https://stats.moe.gov.tw/files/'
-          for y in (114,115):
-              for n in ('base2','basej'):
-                  b=get(f'{B}detail/{y}/{y}_{n}.xlsx')
-                  if b and b[:2]==b'PK':
-                      ws=openpyxl.load_workbook(io.BytesIO(b),read_only=True,data_only=True).worksheets[0]
-                      R=list(ws.iter_rows(values_only=True));print(ws.title,len(R))
-                      for r in R[:5]+R[-3:]: print(json.dumps(r,ensure_ascii=False,default=str))
-              b=get(f'{B}school/{y}/high.json')
-              if b: print(b[:900].decode('utf-8-sig','replace'))
-          P
-          python p.py
+      - uses: actions/checkout@v7
+      - run: pip install -q openpyxl && python probe.py
