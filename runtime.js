@@ -34,6 +34,8 @@ load('status', d3.json('data/status.json', { cache: 'no-cache' }).then((s) => {
   return s;
 }));
 load('students', d3.csv('data/students.csv', { cache: 'no-cache' }));
+load('history', d3.csv('data/history.csv', { cache: 'no-cache' }));
+load('schools', d3.csv('data/schools.csv', { cache: 'no-cache' }));
 load('towns', d3.json('data/towns.json'));
 load('outlines', d3.json('data/outlines.json'));
 let w = innerWidth;

@@ -111,6 +111,32 @@ background:linear-gradient(180deg,#ffb52e 0,#ff9d3c 900px,#ff8552 1700px,#ff7a6b
 .rm :is(button,input,select,a):focus-visible{outline-color:#5a0f1c}
 .rm header+*{margin-top:-14px;position:relative}
 @media print{.rm header svg{display:none}}
+.rm #visit{background:#fff0c2}.rm #trend-card{background:#ffe3e6;--rm-hue:#d11b5c}
+.rm .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.rm .chips button{font:inherit;font-size:14px;min-height:40px;padding:0 12px;color:inherit;background:#fffaf0;border:1px solid #e99a4a;border-radius:99px;cursor:pointer}
+.rm .chips button[aria-pressed=true]{background:#c91f26;border-color:#c91f26;color:#fff;font-weight:600}
+.rm #visit-t tr:not(.dt)>td:first-child{width:2.2em;font-weight:700;font-size:16px}
+.rm #visit-t :is(th,td):nth-child(2){text-align:start}
+.rm .yr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;align-items:end;margin:14px 0 6px}
+.rm .yr div{display:flex;flex-direction:column;align-items:center;font-size:14px;font-variant-numeric:tabular-nums}
+.rm .yr i{display:block;width:100%;background:var(--rm-hue);opacity:.45;border-radius:4px 4px 0 0;margin:3px 0 4px}
+.rm .yr div:last-child i{opacity:1}.rm .yr div:last-child{font-weight:700}
+.rm .spk{display:block;width:72px;height:24px;margin-inline-start:auto}
+.rm .up{color:#0b6b3a;font-weight:650;white-space:nowrap}.rm .dn{color:#b3141c;font-weight:650;white-space:nowrap}
+.rm .ct{display:grid;gap:4px;font-size:14px;margin-bottom:12px}
+.rm .ct a{display:inline-block;padding:4px 0;overflow-wrap:anywhere}
+.rm .hg{display:grid;grid-template-columns:minmax(0,1fr) repeat(5,minmax(0,3.2em));gap:0 6px;font-size:13px;margin-bottom:12px}
+.rm .hg>*{padding:5px 0;border-bottom:1px solid var(--color-border-line);text-align:end}
+.rm .hg>.n{text-align:start}.rm .hg>.m{font-weight:700}
+.rm .dt h3{font-size:14px;font-weight:700;margin:6px 0 2px;color:#a30d42}
+.rm .po{display:none}
+.rm .dt .dg{grid-template-columns:minmax(0,1fr) repeat(3,minmax(0,5.6em))}.rm .dt .dg small{white-space:nowrap}
+@media(max-width:480px){.rm #visit-t :is(th,td){padding-inline:4px}.rm #visit-t{font-size:13px}}
+@media print{@page{margin:12mm}
+body.pv{background:#fff!important}body.pv .rm{background:none;display:block;padding:0}
+body.pv .rm>*:not(.two),body.pv .rm .col:first-child,body.pv .rm .col>*:not(#visit),body.pv #visit .np{display:none!important}
+body.pv .rm .two,body.pv .rm .col{display:block;margin:0}body.pv #visit{background:#fff;box-shadow:none;padding:0}
+body.pv .rm .po{display:revert}body.pv .rm #visit tr{break-inside:avoid}body.pv .rm .hi{background:none}}
 </style>
 <script src="d3.min.js"></script>
 <script src="runtime.js"></script>
@@ -158,6 +184,13 @@ background:linear-gradient(180deg,#ffb52e 0,#ff9d3c 900px,#ff8552 1700px,#ff7a6b
 <div class="map" data-draw="map" data-source="towns areas outlines"></div>
 <p class="mut" style="margin-top:8px">點選鄉鎮市區可篩選學校名單。人數以學校所在地計算，不是學生居住地。</p>
 </section>
+<section class="card" id="trend-card" data-embeddable>
+<div class="hd"><h2>近五年學生人數變化</h2></div>
+<p data-draw="tlead"></p>
+<div data-draw="tbars" data-source="trend"></div>
+<div class="sc"><table data-source="trendrows" data-row-key="名稱"><thead><tr data-draw="thead"></tr></thead><tbody data-draw="trows"></tbody></table></div>
+<p class="mut" style="margin-top:8px">人數為三個年級合計，不隨年級選擇改變；選擇國中年級時改為國中。隨上方條件變動，點選對口科別可進一步篩選。</p>
+</section>
 <section class="card" id="rank" data-embeddable>
 <div class="hd"><h2>學生最多的 10 個鄉鎮市區</h2></div>
 <div class="rk" data-draw="rank" data-source="areas"></div>
@@ -179,6 +212,17 @@ background:linear-gradient(180deg,#ffb52e 0,#ff9d3c 900px,#ff8552 1700px,#ff7a6b
 </section>
 </div>
 <div class="col">
+<section class="card" id="visit" data-embeddable>
+<div class="hd"><h2>重點拜訪學校排序</h2><span class="np" style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="bt" id="vcopy"><span id="vp0">複製名單</span><span id="vp1" hidden>已複製</span><span id="vp2" hidden>無法複製</span></button><button type="button" class="bt" id="vprint">列印前 20 所</button></span></div>
+<p class="mut np" style="margin-bottom:8px">選擇您的系別，學校依人數、距離與近五年增減排出先後。上方的縣市、公私立、距離等條件也會套用。</p>
+<div class="chips np" data-draw="vsys"></div>
+<label class="mut np" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px">排序重點<select id="vw" class="dash-select bt"><option value="0">兼顧人數、距離、增減</option><option value="1">人數優先</option><option value="2">距離優先</option></select></label>
+<p style="font-weight:650" data-draw="vhead"></p>
+<div class="sc"><table id="visit-t" data-source="visit" data-row-key="代碼"><thead><tr><th>順序</th><th data-field="學校">學校</th><th data-field="公里">公里</th><th data-field="人數"><span data-draw="gname"></span></th><th data-field="增減">近五年</th><th>分數</th></tr></thead><tbody data-draw="visit"></tbody></table></div>
+<button type="button" class="bt np" id="vmore" style="margin-top:12px" hidden><span id="vm0">顯示前 20 所</span><span id="vm1" hidden>只顯示前 10 所</span></button>
+<p class="mut" style="margin-top:8px">「近五年」是同一批科別三個年級合計的人數變化。分數為 0 至 100，用來排先後，不代表學生就讀意願；計算方式見頁尾說明。</p>
+<p class="po">南開科技大學教務處開發</p>
+</section>
 <section class="card" id="match-card" data-embeddable>
 <div class="hd"><h2>本校四技各系：對口高中職科別</h2></div>
 <div class="sc"><table class="mt" data-source="match" data-row-key="鍵"><thead><tr><th data-field="名稱">系別與科別</th><th data-field="校數">校數</th><th data-field="高三">高三</th><th data-field="高二">高二</th><th data-field="高一">高一</th></tr></thead><tbody data-draw="match"></tbody></table></div>
@@ -194,7 +238,7 @@ background:linear-gradient(180deg,#ffb52e 0,#ff9d3c 900px,#ff8552 1700px,#ff7a6b
 <div class="sc"><table data-source="list" data-row-key="代碼"><thead><tr><th data-field="學校">學校</th><th data-field="公里">公里</th><th data-field="三年級"><span class="hs">高三</span><span class="jh" hidden>國九</span></th><th data-field="二年級"><span class="hs">高二</span><span class="jh" hidden>國八</span></th><th data-field="一年級"><span class="hs">高一</span><span class="jh" hidden>國七</span></th></tr></thead><tbody data-draw="list"></tbody></table></div>
 <p id="none" hidden>沒有符合條件的學校，請放寬篩選條件。</p>
 <button type="button" class="bt" id="more" style="margin-top:12px" hidden><span id="m0">顯示全部學校</span><span id="m1" hidden>只顯示前 15 所</span></button>
-<p class="mut" style="margin-top:8px">點選校名可看該校所有科別與男女人數。</p>
+<p class="mut" style="margin-top:8px">點選校名可看電話、地址、網站、導航、近五年人數與各科別男女人數。</p>
 </section>
 </div>
 </div>
@@ -202,6 +246,9 @@ background:linear-gradient(180deg,#ffb52e 0,#ff9d3c 900px,#ff8552 1700px,#ff7a6b
 <details class="card" id="notes"><summary>資料來源與使用限制</summary>
 <ul>
 <li>學生數：教育部統計處 <span data-draw="yr"></span> 學年度「高級中等學校科別資料」與「國民中學校別資料」，科別加總已與「校別資料檔（按學程別）」核對一致。高中附設國中部計入國中。</li>
+<li>近五年人數：同樣取自教育部統計處各學年度的科別與校別資料，為三個年級合計，不含延修生；已停辦學校的歷年學生仍計入。高中附設國中部計入國中。</li>
+<li>重點拜訪分數：人數分以名單中人數最多的學校為 100，依比例計算；距離分在校門口為 100，每遠 0.6 公里減 1 分，60 公里以上為 0；增減分以持平為 50，五年增加 50% 以上為 100、減少 50% 以上為 0，五年前不到 10 人時一律給 50。「兼顧」的權重為人數 50%、距離 30%、增減 20%；「人數優先」為 70%、15%、15%；「距離優先」為 30%、55%、15%。</li>
+<li>學校地址、電話與網址：教育部統計處學校名錄。和美實驗學校、二林工商進校分校、勵志中學不在名錄內。少數學校網址可能已變更。</li>
 <li>鄉鎮市區界線：內政部圖資，取自 taiwan-atlas（2021 年版），已簡化。</li>
 <li>距離：從南開科技大學到各鄉鎮市區中心的直線距離，不是實際車程，也不是到個別學校的距離。校址座標為概略位置。</li>
 <li>本校四技共七系：長期照顧與管理系、餐飲管理系、車輛工程系、自動化工程系、電機與資訊技術系、行銷與流通管理系、休閒事業管理系。五專設電機與資訊技術科、自動化工程科兩科，招收國中畢業生。</li>
@@ -227,6 +274,8 @@ const FIVE=['電機與資訊技術科','自動化工程科'].map(n=>'五專：'+
 const G3=()=>typeof Y==='function'&&Y()&&Y().cur===Y().y?'3':'2';
 let open='', more=false;
 
+// 本校四技各系的對口類別
+ const map={長期照顧與管理系:['照顧服務','家政','餐飲（管理、技術）'],餐飲管理系:['餐飲（管理、技術）','烘焙','食品加工','觀光'],車輛工程系:['汽車（含汽車修護）','機械相關科','電機與控制'],自動化工程系:['機械相關科','電機與控制'],電機與資訊技術系:['電機與控制','電子與資訊'],行銷與流通管理系:['商業經營與貿易','資料處理與電子商務','餐飲（管理、技術）','英語'],休閒事業管理系:['觀光','休閒農業','餐飲（管理、技術）','商業經營與貿易']};
 dash.calc('scoped',{inputs:['students','towns'],title:'符合地區條件的學校科別資料',description:'依縣市、公私立、距離篩選，並附上所在鄉鎮市區到本校的直線距離。',fn:(students,towns)=>{
  const p=dash.params(), km=new Map(towns.map(t=>[t.county+t.town,+t.km]));
  return students.map(r=>({學段:r.學段,縣市:r.縣市,鄉鎮市區:r.鄉鎮市區,區域:r.縣市+r.鄉鎮市區,代碼:r.學校代碼,學校:r.學校,公私立:r.公私立,學制:r.學制,群別:r.群別,科別:r.科別,系:r.本校對口系||'',類:r.對口類別,公里:km.get(r.縣市+r.鄉鎮市區),
@@ -239,10 +288,30 @@ dash.calc('base',{inputs:['scoped'],title:'符合所有條件的學校科別資�
  return scoped.filter(r=>r.學段==='國中'||((!p.prog||(p.prog==='非普通科'?r.學制!=='普通科':r.學制===p.prog))
   &&(!p.dept||p.dept.startsWith('五專')||[...r.系.split('、'),r.類,r.群別,r.科別].includes(p.dept))));
 }});
+const inDept=(d,k,g,n)=>!d||d.startsWith('五專')||(map[d]?map[d].includes(k):[k,g,n].includes(d));
+const YRS=h=>h.length?Object.keys(h[0]).filter(k=>/^\d+$/.test(k)).sort((a,b)=>a-b):[];
+dash.calc('hist',{inputs:['history','towns'],title:'近五年各校各科學生數（符合條件）',description:'三個年級合計，依縣市、公私立、距離、鄉鎮、學制與科別篩選。',fn:(history,towns)=>{
+ const p=dash.params(), lv=(p.g||'h2')[0]==='h'?'高中職':'國中', km=new Map(towns.map(t=>[t.county+t.town,+t.km]));
+ return history.filter(r=>r.學段===lv&&(!p.county||r.縣市===p.county)&&(!p.town||r.縣市+r.鄉鎮市區===p.town)&&(!p.sector||(String(r.學校代碼).padStart(6,'0')[2]==='1'?'私立':'公立')===p.sector)&&(!p.km||km.get(r.縣市+r.鄉鎮市區)<=+p.km)
+  &&(lv==='國中'||((!p.prog||(p.prog==='非普通科'?r.學制!=='普通科':r.學制===p.prog))&&inDept(p.dept,r.對口類別,r.群別,r.科別))));
+}});
+dash.calc('trend',{inputs:['hist','history'],title:'近五年學生總數',description:'符合條件的學生數，三個年級合計。',fn:(hist,history)=>YRS(history).map(y=>({學年度:y,人數:hist.reduce((a,r)=>a+ +r[y],0)}))});
+dash.calc('trendrows',{inputs:['hist','history'],title:'近五年各類別學生數',description:'未選科別或選四技系別時依對口科別列出，其餘依縣市列出；依增減比率由高到低。',fn:(hist,history)=>{
+ const p=dash.params(), ys=YRS(history), by=(p.g||'h2')[0]==='h'&&(!p.dept||map[p.dept])?'對口類別':'縣市', m=new Map();
+ for(const r of hist){ if(!r[by])continue; const o=m.get(r[by])||{名稱:r[by],歷年:ys.map(()=>0)}; ys.forEach((y,i)=>{o.歷年[i]+=+r[y]}); m.set(r[by],o); }
+ return [...m.values()].map(o=>{const a=o.歷年[0],b=o.歷年.at(-1);return {...o,最早:a,最近:b,增減:b-a,比率:a?(b-a)/a:null}}).filter(o=>o.最早||o.最近).sort((a,b)=>(b.比率??9)-(a.比率??9));
+}});
+dash.calc('visit',{inputs:['base','hist','history'],title:'重點拜訪學校',description:'所選系別對口科別的人數、距離與近五年增減；未選系別時為四技七系所有對口科別，每名學生只計一次。',fn:(base,hist,history)=>{
+ const p=dash.params(), g=p.g||'h2', lv=g[0]==='h'?'高中職':'國中', ys=YRS(history), use=!p.dept||p.dept.startsWith('五專'), m=new Map(), h=new Map(), code=c=>String(c).padStart(6,'0');
+ for(const r of base){ if(r.學段!==lv||(p.town&&r.區域!==p.town)||(lv==='高中職'&&use&&!r.系)||!r['g'+g[1]])continue; const o=m.get(code(r.代碼))||{代碼:code(r.代碼),學校:r.學校,縣市:r.縣市,鄉鎮市區:r.鄉鎮市區,公私立:r.公私立,公里:r.公里,人數:0}; o.人數+=r['g'+g[1]]; m.set(o.代碼,o); }
+ for(const r of hist){ if(lv==='高中職'&&use&&!r.對口類別)continue; const c=code(r.學校代碼), o=h.get(c)||[0,0]; o[0]+=+r[ys[0]]; o[1]+=+r[ys.at(-1)]; h.set(c,o); }
+ const mx=Math.max(1,...[...m.values()].map(o=>o.人數)), lim=v=>Math.max(0,Math.min(100,v));
+ return [...m.values()].map(o=>{const [a,b]=h.get(o.代碼)||[0,0], 比率=a>=10?(b-a)/a:null;
+  return {...o,最早:a,最近:b,增減:b-a,比率,人數分:o.人數/mx*100,距離分:lim(100-o.公里/60*100),增減分:比率===null?50:lim(50+比率*100)}});
+}});
 dash.calc('match',{inputs:['scoped'],title:'本校各系對口科別',description:'對口科別的三個年級學生數，隨縣市、公私立、距離與所選鄉鎮變動；校數為所選年級有學生的學校數。',fn:(scoped)=>{
  const p=dash.params(), g=(p.g||'h2'), gs=g[0]==='h'?['g'+g[1]]:['g1','g2','g3'], b=scoped.filter(r=>r.系&&(!p.town||r.區域===p.town));
  const row=(鍵,名稱,rs,sys)=>({鍵,名稱,是系別:sys,科別:[...new Set(rs.map(r=>r.科別))].join('、'),校數:new Set(rs.filter(r=>gs.some(k=>r[k])).map(r=>r.代碼)).size,高三:rs.reduce((a,r)=>a+r.g3,0),高二:rs.reduce((a,r)=>a+r.g2,0),高一:rs.reduce((a,r)=>a+r.g1,0)});
- const map={長期照顧與管理系:['照顧服務','家政','餐飲（管理、技術）'],餐飲管理系:['餐飲（管理、技術）','烘焙','食品加工','觀光'],車輛工程系:['汽車（含汽車修護）','機械相關科','電機與控制'],自動化工程系:['機械相關科','電機與控制'],電機與資訊技術系:['電機與控制','電子與資訊'],行銷與流通管理系:['商業經營與貿易','資料處理與電子商務','餐飲（管理、技術）','英語'],休閒事業管理系:['觀光','休閒農業','餐飲（管理、技術）','商業經營與貿易']};
  return Object.entries(map).flatMap(([s,cs])=>[row(s,s,b.filter(r=>r.系.split('、').includes(s)),true),...cs.map(c=>row(s+'/'+c,c,b.filter(r=>r.類===c),false))]);
 }});
 dash.calc('five',{inputs:['scoped'],title:'本校五專科別的招生對象',description:'五專招收國中畢業生。國中不分科，所以兩科的招生對象都是目前條件下的全部國中生；校數為所選年級有學生的國中數，未選國中年級時為全部國中。',fn:(scoped)=>{
@@ -353,6 +422,54 @@ dash.draw('deptsel',sel=>{const d=dash.data('students');if(d.status!=='ok'){sel.
 dash.draw('matrix',el=>{const d=dash.data('matrix');if(d.status!=='ok'){el.replaceChildren();return}const g=LAB[st().g];
  el.replaceChildren(...d.data.map(r=>{const tr=document.createElement('tr');tr.dataset.key=r.縣市;tr.append(...['縣市','高三','高二','高一','國九','國八','國七'].map(c=>{const td=document.createElement('td');td.textContent=c==='縣市'?r[c]:fmt(r[c]);if(c===g)td.className='hi';return td}));if(r.縣市==='合計')tr.style.fontWeight=600;return tr}))});
 
+const mk=(t,c,...x)=>{const e=document.createElement(t);if(c)e.className=c;e.append(...x.filter(v=>v!==null&&v!==undefined));return e};
+const chg=(d,r)=>mk('span',d>0?'up':d<0?'dn':'',(d>0?'▲ ':d<0?'▼ ':'')+(r===null?fmt(Math.abs(d))+' 人':d3.format('.0%')(Math.abs(r))));
+const WT=[[.5,.3,.2],[.7,.15,.15],[.3,.55,.15]]; let vw=0, vmore=false, openV='';
+const ranked=()=>dash.data('visit').data.map(r=>({...r,分數:r.人數分*WT[vw][0]+r.距離分*WT[vw][1]+r.增減分*WT[vw][2]})).sort((a,b)=>b.分數-a.分數||b.人數-a.人數);
+const book=()=>{const d=dash.data('schools');return new Map(d.status==='ok'?d.data.map(r=>[String(r.學校代碼).padStart(6,'0'),r]):[])};
+const vname=p=>p.g[0]==='j'?(isFive(p)?p.dept.replace('五專：','五專'):'國中畢業生'):isFive(p)||!p.dept?'四技七系':p.dept;
+dash.draw('vsys',el=>{const p=st();el.replaceChildren(...['',...SYS,...FIVE].map(s=>{const b=mk('button','',s||'四技七系合計');b.type='button';b.setAttribute('aria-pressed',String((p.dept||'')===s&&(s!==''||p.g[0]==='h')));b.onclick=()=>s?setDept(s):dash.setParams({dept:'',...(p.g[0]==='j'?{g:'h'+G3()}:{})});return b}))});
+dash.draw('vhead',el=>{const d=dash.data('visit');if(d.status!=='ok'){el.textContent='';return}const p=st(),a=[p.town||p.county||'五縣市'];if(p.km)a.push(p.km+' 公里內');if(p.sector)a.push(p.sector);if(p.prog&&p.g[0]==='h')a.push(p.prog);el.textContent=`${vname(p)}：${a.join('、')}，${LAB[p.g]}共 ${fmt(d.data.reduce((s,r)=>s+r.人數,0))} 人、${d.data.length} 所學校`});
+dash.draw('visit',el=>{
+ if(msg(el,['visit']))return; const p=st(),B=book(),R=ranked(),lv=p.g[0]==='h'?'高中職':'國中',out=[];
+ R.slice(0,vmore?20:10).forEach((r,i)=>{const c=B.get(r.代碼),bt=mk('button','nm',r.學校);bt.type='button';bt.setAttribute('aria-expanded',String(openV===r.代碼));bt.onclick=()=>{openV=openV===r.代碼?'':r.代碼;dash.draw('visit')};
+  const td=mk('td','',bt,mk('small','',`${r.公私立}・${r.縣市}${r.鄉鎮市區}`)); if(c)td.append(mk('small','po',`${c.地址}　${c.電話}`));
+  const tr=mk('tr','',mk('td','',String(i+1)),td,mk('td','',r.公里.toFixed(1)),mk('td','hi',fmt(r.人數)),mk('td','',chg(r.增減,r.比率),mk('small','',`${fmt(r.最早)}→${fmt(r.最近)}`)),mk('td','',r.分數.toFixed(0)));tr.dataset.key=r.代碼;out.push(tr);
+  if(openV===r.代碼)out.push(detail(r,lv,6))});
+ if(!out.length){const td=mk('td','','沒有符合條件的學校，請放寬篩選條件。');td.colSpan=6;out.push(mk('tr','',td))}
+ el.replaceChildren(...out);
+});
+const tname=p=>{const a=[p.town||p.county||'五縣市'];if(p.km)a.push(`${p.km} 公里內`);if(p.sector)a.push(p.sector);if(p.g[0]==='h'){if(p.prog)a.push(p.prog);if(p.dept&&!isFive(p))a.push(map[p.dept]?p.dept+'對口科別':p.dept)}return a.join('、')+(p.g[0]==='h'?'高中職':'國中')};
+dash.draw('tlead',el=>{const d=dash.data('trend');if(d.status!=='ok'){el.textContent='';return}const a=d.data[0],b=d.data.at(-1),n=b.人數-a.人數;el.textContent=`${tname(st())}學生，${a.學年度} 到 ${b.學年度} 學年度${n?(n>0?'增加 ':'減少 ')+fmt(Math.abs(n))+' 人'+(a.人數?`（${d3.format('.0%')(Math.abs(n/a.人數))}）`:''):'持平'}。`});
+dash.draw('tbars',el=>{if(msg(el,['trend']))return;const d=dash.data('trend').data,m=d3.max(d,r=>r.人數)||1;el.replaceChildren(mk('div','yr',...d.map(r=>{const i=mk('i');i.style.height=r.人數/m*110+'px';return mk('div','',fmt(r.人數),i,r.學年度)})))});
+dash.draw('thead',el=>{const d=dash.data('trend');if(d.status!=='ok'){el.replaceChildren();return}const p=st();el.replaceChildren(...[p.g[0]==='h'&&(!p.dept||map[p.dept])?'對口科別':'縣市',d.data[0].學年度,d.data.at(-1).學年度,'增減','走勢'].map(t=>mk('th','',t)))});
+const spark=v=>{const N='http://www.w3.org/2000/svg',s=document.createElementNS(N,'svg'),l=document.createElementNS(N,'polyline'),m=Math.max(...v,1),n=Math.min(...v),X=i=>3+i*66/(v.length-1),Y=x=>m===n?12:21-(x-n)/(m-n)*18;s.setAttribute('viewBox','0 0 72 24');s.setAttribute('class','spk');s.setAttribute('role','img');s.setAttribute('aria-label',v.map(fmt).join('、'));l.setAttribute('points',v.map((x,i)=>X(i)+','+Y(x)).join(' '));l.setAttribute('fill','none');l.style.stroke=HUE;l.setAttribute('stroke-width','2');const c=document.createElementNS(N,'circle');c.setAttribute('cx',X(v.length-1));c.setAttribute('cy',Y(v.at(-1)));c.setAttribute('r','3');c.style.fill=HUE;s.append(l,c);return s};
+dash.draw('trows',el=>{const d=dash.data('trendrows');if(d.status!=='ok'){el.replaceChildren();return}const p=st(),k=p.g[0]==='h'&&(!p.dept||map[p.dept]);
+ el.replaceChildren(...d.data.map(r=>{const b=mk('button','nm',r.名稱);b.type='button';b.onclick=()=>k?pick(r.名稱):dash.setParams({county:p.county===r.名稱?'':r.名稱,town:''});const tr=mk('tr','',mk('td','',b),mk('td','',fmt(r.最早)),mk('td','',fmt(r.最近)),mk('td','',chg(r.增減,r.比率)),mk('td','',spark(r.歷年)));tr.dataset.key=r.名稱;return tr}))});
+
+// 學校資料卡：聯絡方式、近五年人數、各科別年級人數
+function detail(r,lv,span){
+ const p=st(),pre=p.g[0]==='h'?['','高一','高二','高三']:['','國七','國八','國九'],code=c=>String(c).padStart(6,'0'),id=code(r.代碼),td=mk('td');td.colSpan=span;td.dataset.source='students schools history';
+ const c=book().get(id),ct=mk('div','ct'),link=(h,t)=>{const a=mk('a','',t);a.href=h;if(!h.startsWith('tel:')){a.target='_blank';a.rel='noopener'}return a},base=r.學校.replace(/附設國中部|國中部|\(小\)/g,'');
+ if(c&&c.電話)ct.append(mk('div','','電話：',link('tel:'+c.電話.replace(/#.*/,'').replace(/[^\d+]/g,''),c.電話)));
+ if(c&&c.網址)ct.append(mk('div','','網站：',link(c.網址,c.網址.replace(/^https?:\/\//,'').replace(/\/$/,''))));
+ ct.append(mk('div','',c&&c.地址?'地址：'+c.地址:'教育部名錄沒有這所學校的聯絡資料。'));
+ ct.append(mk('div','',link('https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(c&&c.地址?base+' '+c.地址:r.縣市+r.鄉鎮市區+base),'用 Google 地圖導航到這所學校')));td.append(ct);
+ const hd=dash.data('history');
+ if(hd.status==='ok'){const ys=YRS(hd.data),m=new Map(),sum=ys.map(()=>0);
+  for(const x of hd.data)if(code(x.學校代碼)===id&&x.學段===lv){const n=x.科別||x.學制,o=m.get(n)||{v:ys.map(()=>0),hit:false};ys.forEach((y,i)=>{o.v[i]+=+x[y];sum[i]+=+x[y]});o.hit=o.hit||!!(p.dept&&!isFive(p)&&lv==='高中職'&&inDept(p.dept,x.對口類別,x.群別,x.科別));m.set(n,o)}
+  const g=mk('div','hg'),row=(n,v,k)=>g.append(mk('div','n '+k,n),...v.map(x=>mk('div',k,typeof x==='number'?(x?fmt(x):'—'):x)));
+  row('學年度',ys,'');row('全校',sum,'m');if(lv==='高中職')[...m].sort((a,b)=>b[1].hit-a[1].hit||b[1].v.at(-1)-a[1].v.at(-1)||b[1].v[0]-a[1].v[0]).forEach(([n,o])=>row(n,o.v,o.hit?'m':''));
+  td.append(mk('h3','','近五年學生人數（三個年級合計）'),g)}
+ const D=dash.data('students').data.filter(x=>code(x.學校代碼)===id&&x.學段===lv),z=['','一年級','二年級','三年級'],sum=(x,i)=>+x[z[i]+'男']+ +x[z[i]+'女'],gd=mk('div','dg');
+ const cell=(t,k,sub)=>gd.append(mk('div',k,t,sub?mk('small','',sub):null));
+ cell(lv==='國中'?'':'科別','n');[3,2,1].forEach(i=>cell(pre[i],''));
+ for(const [x,hit] of D.filter(x=>[1,2,3].some(i=>sum(x,i))).map(x=>[x,!!(p.dept&&lv==='高中職'&&[...x.本校對口系.split('、'),x.對口類別,x.群別,x.科別].includes(p.dept))]).sort((a,b)=>b[1]-a[1]||sum(b[0],p.g[1])-sum(a[0],p.g[1]))){
+  cell(x.科別||x.學制,'n'+(hit?' m':''),x.科別&&x.科別!==x.學制?x.學制:'');[3,2,1].forEach(i=>cell(fmt(sum(x,i)),hit?'m':'',sum(x,i)?`男${x[z[i]+'男']} 女${x[z[i]+'女']}`:''))}
+ td.append(mk('h3','','目前各年級人數'),gd);
+ return mk('tr','dt',td);
+}
+
 dash.draw('list',el=>{
  const d=dash.data('list');if(d.status!=='ok'){el.replaceChildren();return}
  const p=st(),cur=['','一年級','二年級','三年級'][p.g[1]],lv=p.g[0]==='h'?'高中職':'國中',pre=p.g[0]==='h'?['','高一','高二','高三']:['','國七','國八','國九'],out=[];
@@ -362,15 +479,7 @@ dash.draw('list',el=>{
   bt.onclick=()=>{open=open===r.代碼?'':r.代碼;dash.draw('list')};sm.textContent=`${r.公私立}・${r.縣市}${r.鄉鎮市區}`;a.append(bt,sm);if(r.符合科別){const z=document.createElement('small');z.textContent=r.符合科別;z.style.color='var(--color-fg)';a.append(z)}tr.append(a);
   for(const c of ['公里','三年級','二年級','一年級']){const td=document.createElement('td');td.textContent=c==='公里'?r[c].toFixed(1):fmt(r[c]);if(c===cur)td.className='hi';tr.append(td)}
   out.push(tr);
-  if(open===r.代碼){const t2=document.createElement('tr');t2.className='dt';const td=document.createElement('td');td.colSpan=5;
-   td.dataset.source='students';const D=dash.data('students').data.filter(x=>x.學校代碼===r.代碼&&x.學段===lv),z=['','一年級','二年級','三年級'],sum=(x,i)=>+x[z[i]+'男']+ +x[z[i]+'女'],gd=document.createElement('div');gd.className='dg';
-   const cell=(t,c,sub)=>{const e=document.createElement('div');e.textContent=t;e.className=c;if(sub){const q=document.createElement('small');q.textContent=sub;e.append(q)}gd.append(e)};
-   cell(lv==='國中'?'':'科別','n');[3,2,1].forEach(i=>cell(pre[i],''));
-   for(const x of D.filter(x=>[1,2,3].some(i=>sum(x,i))).sort((a,b)=>sum(b,p.g[1])-sum(a,p.g[1]))){
-    const hit=p.dept&&lv==='高中職'&&[...x.本校對口系.split('、'),x.對口類別,x.群別,x.科別].includes(p.dept);
-    cell(x.科別||x.學制,'n'+(hit?' m':''),x.科別&&x.科別!==x.學制?x.學制:'');[3,2,1].forEach(i=>cell(fmt(sum(x,i)),hit?'m':'',sum(x,i)?`男${x[z[i]+'男']} 女${x[z[i]+'女']}`:''))}
-   td.append(gd);
-   const l=document.createElement('a');l.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(r.縣市+r.鄉鎮市區+r.學校.replace(/附設國中部|國中部|\(小\)/g,''));l.target='_blank';l.rel='noopener';l.textContent='在 Google 地圖查看位置';const pp=document.createElement('p');pp.append(l);td.append(pp);t2.append(td);out.push(t2)}
+  if(open===r.代碼)out.push(detail(r,lv,5));
  }
  el.replaceChildren(...out);
 });
@@ -383,7 +492,7 @@ dash.onData(()=>{
  all('#f-q').forEach(i=>{if(document.activeElement!==i)i.value=p.q||''});
  all('.rm .hs').forEach(e=>{e.hidden=!h});all('.rm .jh').forEach(e=>{e.hidden=h});all('#pn,#dn').forEach(e=>{e.hidden=h});all('#jn').forEach(e=>{e.hidden=!split});all('#fn').forEach(e=>{e.hidden=!isFive(p)});
  all('#untown').forEach(e=>{e.hidden=!p.town});
- const n=L.status==='ok'?L.data.length:0;
+ const n=L.status==='ok'?L.data.length:0,V=dash.data('visit');all('#vmore').forEach(e=>{e.hidden=!(V.status==='ok'&&V.data.length>10)});
  all('#none').forEach(e=>{e.hidden=!(L.status==='ok'&&!n)});all('#more').forEach(e=>{e.hidden=n<=15});
  all('#m0').forEach(e=>{e.hidden=more});all('#m1').forEach(e=>{e.hidden=!more});
 });
@@ -393,6 +502,14 @@ all('#f-q').forEach(i=>i.addEventListener('input',()=>dash.setParams({q:i.value}
 all('#reset').forEach(b=>b.addEventListener('click',()=>{all('#f-q').forEach(i=>{i.value=''});open='';dash.resetParams()}));
 all('#untown').forEach(b=>b.addEventListener('click',()=>dash.setParams({town:''})));
 all('#more').forEach(b=>b.addEventListener('click',()=>{more=!more;all('#m0').forEach(e=>{e.hidden=more});all('#m1').forEach(e=>{e.hidden=!more});dash.draw('list')}));
+all('#vw').forEach(s=>s.addEventListener('change',()=>{vw=+s.value;dash.draw('visit')}));
+const setVmore=v=>{vmore=v;all('#vm0').forEach(e=>{e.hidden=v});all('#vm1').forEach(e=>{e.hidden=!v});dash.draw('visit')};
+all('#vmore').forEach(b=>b.addEventListener('click',()=>setVmore(!vmore)));
+all('#vcopy').forEach(b=>b.addEventListener('click',async()=>{if(dash.data('visit').status!=='ok')return;const B=book(),p=st(),ys=dash.data('trend').data;
+ const R=[['順序','學校','縣市','鄉鎮市區','公私立','距本校公里',LAB[p.g]+'人數',ys[0].學年度+'學年度合計',ys.at(-1).學年度+'學年度合計','分數','電話','地址','網址'],...ranked().slice(0,20).map((r,i)=>{const c=B.get(r.代碼)||{};return [i+1,r.學校,r.縣市,r.鄉鎮市區,r.公私立,r.公里,r.人數,r.最早,r.最近,r.分數.toFixed(0),c.電話||'',c.地址||'',c.網址||'']})];
+ let good=true;try{await navigator.clipboard.writeText(R.map(r=>r.join('\t')).join('\n'))}catch{good=false}
+ const show=i=>[0,1,2].forEach(n=>all('#vp'+n).forEach(e=>{e.hidden=n!==i}));show(good?1:2);setTimeout(()=>show(0),2000)}));
+all('#vprint').forEach(b=>b.addEventListener('click',()=>{const m=vmore;openV='';setVmore(true);document.body.classList.add('pv');addEventListener('afterprint',()=>{document.body.classList.remove('pv');setVmore(m)},{once:true});print()}));
 all('#copy').forEach(b=>b.addEventListener('click',async()=>{
  const d=dash.data('list');if(d.status!=='ok')return;const h=st().g[0]==='h',c=['代碼','學校','縣市','鄉鎮市區','公私立','公里','三年級','二年級','一年級',...(h&&st().dept?['符合科別']:[])];
  const head=['學校代碼','學校','縣市','鄉鎮市區','公私立','距本校公里',...(h?['高三','高二','高一']:['國九','國八','國七']),...(h&&st().dept?['符合科別人數']:[])];
