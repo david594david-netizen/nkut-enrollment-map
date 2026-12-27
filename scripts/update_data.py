@@ -34,7 +34,7 @@ class NotPublished(Exception):
 
 
 def kind(group, dept):
-    exact = {"照顧服務科": "照顧服務", "家政科": "家政", "食品加工科": "食品加工", "休閒農業科": "休閒農業", "應用英語科": "英語", "應用英語": "英語"}
+    exact = {"照顧服務科": "照顧服務", "家政科": "家政", "食品加工科": "食品加工", "食品加工": "食品加工", "農業機械科": "機械相關科", "休閒農業科": "休閒農業", "應用英語科": "英語", "應用英語": "英語"}
     if dept in exact:
         return exact[dept]
     if group == "餐旅群" and "餐飲" in dept:
@@ -48,7 +48,7 @@ def kind(group, dept):
     if group == "機械群":
         return "機械相關科"
     if group == "電機與電子群":
-        return "電子與資訊" if dept in ("電子科", "資訊科", "微電腦修護科") else "電機與控制"
+        return "電子與資訊" if dept in ("電子科", "資訊科", "微電腦修護科", "電子技術", "資訊技術") else "電機與控制"
     if dept in ("資料處理科", "電子商務科", "資訊應用", "商用資訊科", "多媒體技術科"):
         return "資料處理與電子商務"
     if group == "商業與管理群":
