@@ -45,4 +45,15 @@ assert {(t["county"]) for t in json.load(open(ROOT / "data/towns.json", encoding
 for r in cur[1:]:
     if r[0] == "高中職":
         k = u.kind(r[7], r[8]); assert r[10] == k and r[9] == "、".join(s for s, v in u.SYS.items() if k in v), r
+
+# 歷年趨勢：沿用已有學年度，只下載缺少的，超過五年的不再保留
+asked = []
+def get(y): asked.append(y); return out
+h = u.history(115, out, [], get)
+assert asked == [114, 113, 112, 111] and h[0][8:] == ["111", "112", "113", "114", "115"], h[0]
+assert [r[8:] for r in h[1:] if r[0] == "高中職"] == [[42] * 5]
+asked.clear(); h2 = u.history(116, out, [[str(c) for c in r] for r in h], get)
+assert asked == [] and h2[0][8:] == ["112", "113", "114", "115", "116"] and [r[8:] for r in h2[1:]] == [r[8:] for r in h[1:]]
+d = u.directory([{"代碼": "80406", "地址": "[542]南投縣草屯鎮墩煌路3段188號", "電話": "049", "網址": "www.a.tw"}], [{"學年度": y, "代碼": "084508", "地址": str(y), "電話": "", "網址": "javascript:x"} for y in ("114", "104")], out)
+assert d[1:] == [["080406", "南投縣草屯鎮墩煌路3段188號", "049", "http://www.a.tw"], ["084508", "114", "", "http://javascript:x"]], d
 print("測試通過")

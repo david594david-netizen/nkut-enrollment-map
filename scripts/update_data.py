@@ -1,6 +1,8 @@
 """檢查教育部統計處是否公布新學年度資料，通過檢查後才改寫 data/。
 
-高級中等學校科別資料：{y}_base2.xlsx；國民中學校別資料：{y}_basej.xlsx；高中職地址：school/{y}/high.json
+高級中等學校科別資料：{y}_base2.xlsx；國民中學校別資料：{y}_basej.xlsx（110 學年度部分為 .xls）
+學校名錄（地址、電話、網址）：高中職 school/{y}/high.json；國中 opendata/j1_new.json
+產生 students.csv（最新學年度）、history.csv（近五年三個年級合計）、schools.csv（學校聯絡資料）
 任何一項檢查不通過，就保留原有資料並以失敗結束，網站不受影響。
 """
 import csv, io, json, re, sys, time, urllib.error, urllib.request
@@ -9,12 +11,14 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import openpyxl
+import xlrd
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 BASE = "https://stats.moe.gov.tw/files/"
 UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36"}
 COUNTIES = ("苗栗縣", "臺中市", "彰化縣", "南投縣", "雲林縣")
 PROG = {"A": "普通科", "B": "專業群科", "C": "進修部", "O": "綜合高中", "U": "實用技能學程"}
+YEARS = 5  # 歷年趨勢的學年度數
 HEAD = "學段,縣市,鄉鎮市區,學校代碼,學校,公私立,學制,群別,科別,本校對口系,對口類別,一年級男,一年級女,二年級男,二年級女,三年級男,三年級女,延修男,延修女,學生數".split(",")
 
 # 本校各系的對口類別。要調整對口關係，改這裡；新增系別時，index.html 的 SYS 與 map 也要一起改。
@@ -73,9 +77,13 @@ def fetch(path):
 
 def table(blob, year, need):
     """讀第一個工作表，確認學年度與欄位名稱，逐列回傳 dict。"""
-    if blob[:2] != b"PK":
-        raise RuntimeError("下載到的不是 xlsx 檔")
-    rows = list(openpyxl.load_workbook(io.BytesIO(blob), read_only=True, data_only=True).worksheets[0].iter_rows(values_only=True))
+    if blob[:2] == b"PK":
+        rows = list(openpyxl.load_workbook(io.BytesIO(blob), read_only=True, data_only=True).worksheets[0].iter_rows(values_only=True))
+    elif blob[:4] == b"\xd0\xcf\x11\xe0":
+        w = xlrd.open_workbook(file_contents=blob).sheet_by_index(0)
+        rows = [[int(c) if isinstance(c, float) and c.is_integer() else c for c in w.row_values(i)] for i in range(w.nrows)]
+    else:
+        raise RuntimeError("下載到的不是 Excel 檔")
     clean = lambda c: re.sub(r"\s", "", str(c or ""))
     at = next((i for i, r in enumerate(rows[:15]) if "學校代碼" in map(clean, r)), None)
     if at is None:
@@ -173,17 +181,94 @@ def compare(old, new):
                     raise RuntimeError(f"{c}{lv}{what}變動過大：{x} → {y}")
 
 
+def fetch_any(*paths):
+    """依序嘗試多個檔名，全部不存在才視為尚未公布。"""
+    for p in paths[:-1]:
+        try:
+            return fetch(p)
+        except NotPublished:
+            pass
+    return fetch(paths[-1])
+
+
+def files_of(y):
+    return [fetch_any(f"detail/{y}/{y}_{n}.xlsx", f"detail/{y}/{y}_{n}.xls") for n in ("base2", "basej")] + [fetch_any(f"school/{y}/high.json", f"school/{y}/{y}_high.json")]
+
+
+def read_csv(name):
+    p = DATA / name
+    if not p.exists():
+        return []
+    with open(p, encoding="utf-8", newline="") as f:
+        return list(csv.reader(f))
+
+
+def write_csv(name, rows):
+    """內容有變才改寫，回傳是否改寫。"""
+    rows = [[str(c) for c in r] for r in rows]
+    if rows == read_csv(name):
+        return False
+    with open(DATA / name, "w", encoding="utf-8", newline="") as f:
+        csv.writer(f, lineterminator="\r\n").writerows(rows)
+    return True
+
+
+HKEY = ["學段", "縣市", "鄉鎮市區", "學校代碼", "學制", "群別", "科別", "對口類別"]
+
+
+def history(year, current, old, get):
+    """近五年各校各科三個年級合計。已有的學年度沿用，缺少的學年度才呼叫 get(學年度) 下載。"""
+    years = [str(y) for y in range(year - YEARS + 1, year + 1)]
+    have = old[0][len(HKEY):] if old else []
+    town, table_ = {(r[0], r[3]): (r[1], r[2]) for r in current}, defaultdict(lambda: defaultdict(int))
+
+    def add(y, lv, county, area, code, prog, group, dept, n):
+        if n:
+            place = town.setdefault((lv, code), (county, area))
+            table_[(lv, *place, code, prog, group, dept, kind(group, dept) if lv == "高中職" else "")][y] += n
+
+    for y in reversed(years):  # 由新到舊，學校所在地以最近一年為準
+        if y == str(year):
+            rows = current
+        elif y in have:
+            at = len(HKEY) + have.index(y)
+            for r in old[1:]:
+                add(y, *r[:7], int(r[at]))
+            continue
+        else:
+            rows = get(int(y))
+        for r in rows:
+            add(y, r[0], r[1], r[2], r[3], r[6], r[7], r[8], sum(int(c) for c in r[11:17]))
+    return [[*HKEY, *years], *([*k, *(v[y] for y in years)] for k, v in sorted(table_.items()))]
+
+
+def directory(senior, junior, current):
+    """學校地址、電話、網址；國中名錄含多個學年度，取最近一年。高中附設國中部沿用高中資料。"""
+    s = lambda v: str(v or "").strip()
+    d = {}
+    for a in sorted(junior, key=lambda a: int(a["學年度"])) + senior:
+        d[s(a["代碼"]).zfill(6)] = a
+    out = [["學校代碼", "地址", "電話", "網址"]]
+    for code in sorted({r[3] for r in current}):
+        a = d.get(code)
+        if a:
+            url = s(a.get("網址"))
+            if url and not re.match(r"https?://", url):
+                url = "http://" + url
+            out.append([code, re.sub(r"^\[\d+\]", "", re.sub(r"\s", "", s(a.get("地址")))), s(a.get("電話")), url if re.fullmatch(r"https?://[^\s\"'<>]+", url) else ""])
+    return out
+
+
 def main():
     now = datetime.now(timezone(timedelta(hours=8)))
     status = json.loads((DATA / "status.json").read_text("utf-8"))
     towns = {(t["county"], t["town"]) for t in json.loads((DATA / "towns.json").read_text("utf-8"))}
-    with open(DATA / "students.csv", encoding="utf-8", newline="") as f:
-        old = list(csv.reader(f))[1:]
+    old = read_csv("students.csv")[1:]
     old_towns = {r[3]: r[2] for r in old if r[0] == "高中職"}
     files = None
     for y in range(now.year - 1911, status["year"] - 1, -1):
         try:
-            files = [fetch(f"detail/{y}/{y}_base2.xlsx"), fetch(f"detail/{y}/{y}_basej.xlsx"), fetch(f"school/{y}/high.json")]
+            files = files_of(y)
             break
         except NotPublished as e:
             print(f"{y} 學年度尚未公布（{e}）")
@@ -191,16 +276,30 @@ def main():
         raise RuntimeError("找不到任何學年度的官方檔案")
     new = parse(y, *files, old_towns, towns)
     compare(old, new)
-    changed = [[str(c) for c in r] for r in new] != old
-    if changed:
-        with open(DATA / "students.csv", "w", encoding="utf-8", newline="") as f:
-            csv.writer(f, lineterminator="\r\n").writerows([HEAD, *new])
+    area = {**old_towns, **{r[3]: r[2] for r in new if r[0] == "高中職"}}
+    hist = history(y, new, read_csv("history.csv"), lambda k: parse(k, *files_of(k), area, towns))
+    changed = [write_csv("students.csv", [HEAD, *new]), write_csv("history.csv", hist)]
+    try:  # 名錄只影響聯絡資料，抓不到時沿用舊檔，不影響人數更新
+        load = lambda b: json.loads(b.decode("utf-8-sig"))
+        senior = load(fetch_any(*(f"school/{k}/high.json" for k in range(now.year - 1911, y - 1, -1))))
+        book = directory(senior, load(fetch("opendata/j1_new.json")), new)
+        total = len({r[3] for r in new})
+        if len(book) - 1 < total * 0.95:
+            raise RuntimeError(f"名錄只對到 {len(book) - 1}／{total} 校")
+        changed.append(write_csv("schools.csv", book))
+        print(f"學校名錄：{len(book) - 1}／{total} 校")
+    except Exception as e:
+        print(f"::warning::學校名錄沒有更新：{e}")
+    if any(changed):
         status["updated"] = f"{now:%F}"
     status.update(year=y, checked=f"{now:%F}")
     (DATA / "status.json").write_text(json.dumps(status, ensure_ascii=False, indent=1) + "\n", "utf-8")
-    print(f"{y} 學年度：{len(new)} 列，{'已更新' if changed else '資料沒有變動'}")
+    print(f"{y} 學年度：{len(new)} 列，{'已更新' if any(changed) else '資料沒有變動'}")
     for k, v in summary(new).items():
         print(*k, "校數", v[0], "人數", f"{v[1]:,}")
+    for lv in ("高中職", "國中"):
+        for c in COUNTIES:
+            print("歷年", lv, c, *(f"{a}:{sum(int(r[len(HKEY) + i]) for r in hist[1:] if r[0] == lv and r[1] == c):,}" for i, a in enumerate(hist[0][len(HKEY):])))
 
 
 if __name__ == "__main__":
